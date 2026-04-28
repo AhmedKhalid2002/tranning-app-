@@ -1,6 +1,7 @@
 'use server';
 
 import { hashUserPassword } from '@/lib/hash';
+import { createAuthSession } from '@/lib/lucia';
 import { createUser } from '@/lib/user';
 import { redirect } from 'next/navigation';
 
@@ -25,20 +26,20 @@ export async function signup(prevState, formData) {
   }
 
   //   store data in database
-  const hashPassword =  hashUserPassword(password);
+  const hashPassword = hashUserPassword(password);
 
   try {
-     createUser(email, hashPassword);
+    const userId = createUser(email, hashPassword);
+    awaitcreateAuthSession(userId);
+    redirect('/training');
   } catch (error) {
     if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
-        return {
-            errors: {
-                email: 'Email already exists'
-            }
-        }
+      return {
+        errors: {
+          email: 'Email already exists',
+        },
+      };
     }
     throw error;
   }
-
-  redirect('/training');
 }
