@@ -30,7 +30,7 @@ export async function signup(prevState, formData) {
 
   try {
     const userId = createUser(email, hashPassword);
-    awaitcreateAuthSession(userId);
+    await createAuthSession(userId);
     redirect('/training');
   } catch (error) {
     if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
