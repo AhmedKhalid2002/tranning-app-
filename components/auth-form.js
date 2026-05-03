@@ -3,8 +3,8 @@ import { signup } from '@/actions/auth-actions';
 import Link from 'next/link';
 import { useFormState } from 'react-dom';
 
-export default function AuthForm() {
-  const [formState, formAction] = useFormState(signup, {errors:null});
+export default function AuthForm({ mode }) {
+  const [formState, formAction] = useFormState(signup, { errors: null });
   return (
     <form id="auth-form" action={formAction}>
       <div>
@@ -26,10 +26,13 @@ export default function AuthForm() {
         </ul>
       )}
       <p>
-        <button type="submit">Create Account</button>
+        <button type="submit">{mode === 'login' ? 'Login' : 'Sign Up'}</button>
       </p>
       <p>
-        <Link href="/">Login with existing account.</Link>
+        {mode === 'login' && <Link href="/?mode=signup">Create Account</Link>}
+        {mode === 'signup' && (
+          <Link href="/?mode=login">Login with existing account.</Link>
+        )}
       </p>
     </form>
   );

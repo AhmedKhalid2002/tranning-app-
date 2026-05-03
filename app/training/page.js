@@ -1,6 +1,12 @@
+import { verifyAuth } from '@/lib/lucia';
 import { getTrainings } from '@/lib/training';
+import { redirect } from 'next/dist/server/api-utils';
 
 export default async function TrainingPage() {
+  const result = await verifyAuth();
+  if (!result.user) {
+    return redirect('/');
+  }
   const trainingSessions = getTrainings();
 
   return (

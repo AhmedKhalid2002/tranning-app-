@@ -1,8 +1,8 @@
 'use server';
 
-import { hashUserPassword } from '@/lib/hash';
+import { hashUserPassword, verifyPassword } from '@/lib/hash';
 import { createAuthSession } from '@/lib/lucia';
-import { createUser } from '@/lib/user';
+import { createUser, getUser } from '@/lib/user';
 import { redirect } from 'next/navigation';
 
 export async function signup(prevState, formData) {
@@ -42,4 +42,29 @@ export async function signup(prevState, formData) {
     }
     throw error;
   }
+}
+
+export async function login(prevState, formData) {
+  const email = formData.get('email');
+  const password = formData.get('password');
+
+  const existUser = getUser(email);
+
+  if (!existUser) {
+    return {
+      errors: {
+        email: 'User does not exist',
+      },
+    };
+  }
+  const validPassword = verifyPassword(existUser.password, password);
+  if (!validPassword) {
+    return {
+      errors: {
+        password: 'Password is incorrect',
+      },
+    };
+  }
+  await createAuthSession(existUser.id);
+  redirect('/training');
 }
